@@ -176,9 +176,9 @@ fun Logo(modifier: Modifier = Modifier) {
 @Composable
 private fun Hero(nav: Nav) {
     Column(Modifier.padding(horizontal = 20.dp).padding(top = 10.dp)) {
-        Box {
+        Box(Modifier.fillMaxWidth()) {
             Text("Le bon\nprix,\npartout.", style = MaterialTheme.typography.displayLarge, color = Sou9Colors.Tomato)
-            Sticker("100%", "DZ", Modifier.align(Alignment.BottomEnd).padding(bottom = 20.dp, end = 8.dp), rotation = 14f, size = 92)
+            Sticker("100%", "DZ", Modifier.align(Alignment.TopEnd).padding(top = 40.dp, end = 4.dp), rotation = 14f, size = 92)
         }
         Spacer(Modifier.height(14.dp))
         Text(
