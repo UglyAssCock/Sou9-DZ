@@ -2,6 +2,10 @@
 
 **Le bon prix, partout.** Sou9 DZ helps people in Algeria find a product, compare its price across stores and marketplaces, follow its price history and get told when it drops, without visiting ten websites.
 
+![Accueil, Recherche, Produit, Bons plans](docs/screens.png)
+
+*Rendered from the real Compose screens by `ScreenshotTest` (demo data).*
+
 | | |
 |---|---|
 | **App** | Android, Kotlin + Jetpack Compose (`app/`) |
