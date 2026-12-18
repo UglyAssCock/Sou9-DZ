@@ -56,7 +56,8 @@ class NavigationTest {
             }
         }
         waitForText("Bons plans")
-        rule.onAllNodesWithText("boutiques", substring = true).onFirst().performClick()
+        // "dès <price>" only appears on product cards.
+        rule.onAllNodesWithText("dès").onFirst().performClick()
         waitForText("Historique du prix")
     }
 }

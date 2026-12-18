@@ -80,6 +80,7 @@ enum class ProductKind {
             "halteres|banc de musculation|kettlebell" to DUMBBELL,
             "ballon" to BALL,
             "raquette" to RACKET,
+            "smartphone|telephone|iphone|galaxy|redmi|poco|pixel|honor|infinix|tecno|realme|oppo|xiaomi|nokia" to PHONE,
         ).map { (k, v) -> Regex(k) to v }
 
         private val byCategory = mapOf(
