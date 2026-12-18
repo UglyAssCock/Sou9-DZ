@@ -134,14 +134,21 @@ fun Sou9App(openProductId: String?, onProductOpened: () -> Unit) {
                     SellerScreen(nav, e.arguments?.getString("id").orEmpty())
                 }
             }
-            val showBar = tabs.any { it.pattern == currentPattern }
-            AnimatedVisibility(
-                showBar, Modifier.align(Alignment.BottomCenter),
-                enter = slideInVertically { it }, exit = slideOutVertically { it },
-            ) {
-                BottomBar(currentPattern) { nav.tab(it) }
-            }
+            AnimatedBottomBar(
+                visible = tabs.any { it.pattern == currentPattern },
+                currentPattern = currentPattern,
+                onSelect = { nav.tab(it) },
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
         }
+    }
+}
+
+// Kept outside any Column/Row so the scope-free AnimatedVisibility overload is used.
+@Composable
+private fun AnimatedBottomBar(visible: Boolean, currentPattern: String?, onSelect: (String) -> Unit, modifier: Modifier) {
+    AnimatedVisibility(visible, modifier, enter = slideInVertically { it }, exit = slideOutVertically { it }) {
+        BottomBar(currentPattern, onSelect)
     }
 }
 
