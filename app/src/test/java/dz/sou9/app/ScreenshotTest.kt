@@ -56,7 +56,7 @@ class ScreenshotTest {
         File(out, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    @Test fun home() = shoot("1_home", "Les plus comparés") { Sou9App(openProductId = null, onProductOpened = {}) }
+    @Test fun home() = shoot("1_home", "Top comparés") { Sou9App(openProductId = null, onProductOpened = {}) }
 
     @Test fun product() = shoot("2_product", "Historique du prix") { Sou9App(openProductId = "p-rn13", onProductOpened = {}) }
 

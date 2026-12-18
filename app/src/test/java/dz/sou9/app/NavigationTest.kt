@@ -36,9 +36,9 @@ class NavigationTest {
                 Sou9Theme { Sou9App(openProductId = null, onProductOpened = {}) }
             }
         }
-        waitForText("Les plus comparés")
+        waitForText("Top comparés")
 
-        // A row in "Les plus comparés" shows "N offres".
+        // A row in "Top comparés" shows "N offres".
         rule.onAllNodesWithText(" offres", substring = true).onFirst().performClick()
         waitForText("Historique du prix")
         waitForText("Les offres")

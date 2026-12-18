@@ -139,7 +139,7 @@ fun HomeScreen(nav: Nav) {
                     Spacer(Modifier.height(18.dp))
                 }
                 item {
-                    SectionHeader("Les plus comparés", action = "Rechercher", onAction = { nav.search() })
+                    SectionHeader("Top comparés", action = "Rechercher", onAction = { nav.search() })
                     Spacer(Modifier.height(14.dp))
                 }
                 items(s.value.popular, key = { "pop-" + it.id }) { p ->
