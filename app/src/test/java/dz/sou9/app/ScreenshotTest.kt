@@ -2,11 +2,10 @@ package dz.sou9.app
 
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.junit4.createComposeRule
+import android.graphics.Canvas
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.captureToImage
 import androidx.navigation.compose.rememberNavController
 import dz.sou9.app.ui.navigation.Nav
 import dz.sou9.app.ui.navigation.Sou9App
@@ -30,7 +29,7 @@ import java.io.File
 @Config(sdk = [34], qualifiers = "w400dp-h2000dp-xhdpi")
 class ScreenshotTest {
 
-    @get:Rule val rule = createComposeRule()
+    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
 
     private fun shoot(name: String, waitForText: String, content: @Composable () -> Unit) {
         rule.setContent { Sou9Theme { content() } }
@@ -42,7 +41,11 @@ class ScreenshotTest {
             Thread.sleep(20)
         }
         rule.mainClock.advanceTimeBy(1_500) // let enter animations settle
-        val bmp = rule.onRoot().captureToImage().asAndroidBitmap()
+        // Draw the view directly: captureToImage() waits for idle, which never comes with
+        // the infinitely scrolling ribbons.
+        val root = rule.activity.window.decorView
+        val bmp = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
+        rule.runOnUiThread { root.draw(Canvas(bmp)) }
         val out = File("build/screenshots").apply { mkdirs() }
         File(out, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
