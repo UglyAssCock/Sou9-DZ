@@ -27,6 +27,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,26 +47,26 @@ import dz.sou9.app.util.formatDzd
 
 private fun accentOf(p: ProductSummary) = Categories.bySlug(p.categorySlug)?.accent ?: 0
 
-/** Product image, or an illustrated placeholder (category glyph + brand) while there is none. */
+/** Product photo when the store provides one, otherwise a drawing of the product. */
 @Composable
 fun ProductArt(p: ProductSummary, modifier: Modifier = Modifier, iconSize: Int = 56) {
     val accent = accentOf(p)
     Box(modifier.background(Sou9Colors.accentSoft(accent)), contentAlignment = Alignment.Center) {
-        val placeholder = @Composable {
+        val drawing = @Composable {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Box(Modifier.size((iconSize * 1.7f).dp).background(Sou9Colors.accent(accent).copy(alpha = 0.22f), CircleShape))
-                Icon(categoryIcon(p.categorySlug), null, tint = Sou9Colors.Ink, modifier = Modifier.size(iconSize.dp).rotate(-8f))
-                if (p.brand != null) {
-                    Text(p.brand.uppercase(), style = MaterialTheme.typography.labelSmall, color = Sou9Colors.Ink.copy(alpha = 0.55f),
-                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp))
-                }
+                Box(Modifier.fillMaxSize(0.78f).background(Sou9Colors.accent(accent).copy(alpha = 0.22f), CircleShape))
+                ProductIllustration(
+                    kind = remember(p.id) { ProductKind.guess(p.name, p.categorySlug) },
+                    body = productBodyColor(p.id),
+                    modifier = Modifier.fillMaxSize().padding((iconSize / 6).dp),
+                )
             }
         }
-        if (p.imageUrl.isNullOrBlank()) placeholder()
+        if (p.imageUrl.isNullOrBlank()) drawing()
         else SubcomposeAsyncImage(
             model = p.imageUrl, contentDescription = p.name, contentScale = ContentScale.Fit,
-            modifier = Modifier.fillMaxSize().padding(12.dp),
-            loading = { placeholder() }, error = { placeholder() },
+            modifier = Modifier.fillMaxSize().background(Color.White).padding(10.dp),
+            loading = { drawing() }, error = { drawing() },
         )
     }
 }

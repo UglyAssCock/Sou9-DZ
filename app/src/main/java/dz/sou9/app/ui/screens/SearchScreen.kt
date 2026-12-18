@@ -56,6 +56,7 @@ import dz.sou9.app.ui.Load
 import dz.sou9.app.ui.components.EmptyState
 import dz.sou9.app.ui.components.ErrorBanner
 import dz.sou9.app.ui.components.FilterPill
+import dz.sou9.app.ui.components.OutlinePill
 import dz.sou9.app.ui.components.ProductRow
 import dz.sou9.app.ui.load
 import dz.sou9.app.ui.navigation.BottomBarClearance
@@ -80,7 +81,10 @@ data class SearchFilters(
     val sort: SortOrder = SortOrder.RELEVANCE,
     val inStockOnly: Boolean = true,
     val attempt: Int = 0,
+    val limit: Int = PAGE,
 )
+
+const val PAGE = 40
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class SearchViewModel(
@@ -97,18 +101,20 @@ class SearchViewModel(
     val results = combine(filters.debounce(250), prefs.wilaya) { f, w -> f to w }
         .flatMapLatest { (f, w) ->
             flow<Load<List<ProductSummary>>?> {
-                if (f.text.isBlank() && f.category == null) { emit(null); return@flow }
+                // Empty query = browse the whole catalogue.
                 emit(Load.Loading)
                 emit(load {
-                    catalog.search(SearchQuery(text = f.text, categorySlug = f.category, wilayaCode = w, sort = f.sort, inStockOnly = f.inStockOnly))
+                    catalog.search(SearchQuery(text = f.text, categorySlug = f.category, wilayaCode = w, sort = f.sort,
+                        inStockOnly = f.inStockOnly, limit = f.limit))
                 })
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    fun setText(t: String) = filters.update { it.copy(text = t) }
-    fun setCategory(c: String?) = filters.update { it.copy(category = c) }
-    fun setSort(s: SortOrder) = filters.update { it.copy(sort = s) }
+    fun setText(t: String) = filters.update { it.copy(text = t, limit = PAGE) }
+    fun setCategory(c: String?) = filters.update { it.copy(category = c, limit = PAGE) }
+    fun setSort(s: SortOrder) = filters.update { it.copy(sort = s, limit = PAGE) }
+    fun loadMore() = filters.update { it.copy(limit = it.limit + PAGE) }
     fun retry() = filters.update { it.copy(attempt = it.attempt + 1) }
     fun toggleStock() = filters.update { it.copy(inStockOnly = !it.inStockOnly) }
     fun commitSearch() = viewModelScope.launch { prefs.addRecentSearch(filters.value.text) }
@@ -155,21 +161,17 @@ fun SearchScreen(nav: Nav, initialCategory: String?, initialText: String) {
             }
         }
 
-        when (val r = results) {
-            null -> item {
-                if (recent.isNotEmpty()) {
-                    Column(Modifier.padding(20.dp)) {
-                        Text("Recherches récentes", style = MaterialTheme.typography.titleLarge)
-                        Spacer(Modifier.height(10.dp))
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            recent.forEach { q -> FilterPill(q, false, { vm.setText(q) }, leading = Icons.Rounded.History) }
-                        }
-                    }
-                } else {
-                    EmptyState("Qu'est-ce qu'on cherche ?", "Tape un produit ou choisis une catégorie : on compare toutes les offres pour toi.")
+        if (f.text.isBlank() && recent.isNotEmpty()) item {
+            Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
+                Text("Recherches récentes", style = MaterialTheme.typography.labelMedium, color = Sou9Colors.InkSoft)
+                Spacer(Modifier.height(8.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    recent.forEach { q -> FilterPill(q, false, { vm.setText(q) }, leading = Icons.Rounded.History) }
                 }
             }
-            Load.Loading -> item {
+        }
+        when (val r = results) {
+            null, Load.Loading -> item {
                 Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Sou9Colors.Tomato) }
             }
             is Load.Failed -> item { ErrorBanner(r.message, { vm.retry() }) }
@@ -178,13 +180,19 @@ fun SearchScreen(nav: Nav, initialCategory: String?, initialText: String) {
                     EmptyState("Rien trouvé", "Essaie un autre mot, retire le filtre « En stock » ou choisis « Toute l'Algérie ».")
                 } else {
                     item {
-                        Text("${r.value.size} produit${if (r.value.size > 1) "s" else ""}", style = MaterialTheme.typography.labelMedium,
+                        Text((if (r.value.size >= f.limit) "${r.value.size}+" else "${r.value.size}") +
+                            " produit${if (r.value.size > 1) "s" else ""}" + (if (f.text.isBlank() && f.category == null) " au catalogue" else ""), style = MaterialTheme.typography.labelMedium,
                             color = Sou9Colors.InkSoft, modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp))
                     }
                     items(r.value, key = { it.id }) { p ->
                         ProductRow(p, onClick = { vm.commitSearch(); nav.product(p.id) },
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 5.dp),
                             wished = p.id in wishlist, onToggleWish = { vm.toggleWish(p.id) })
+                    }
+                    if (r.value.size >= f.limit) item {
+                        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                            OutlinePill("Voir plus de produits", vm::loadMore)
+                        }
                     }
                 }
             }

@@ -64,3 +64,11 @@ def test_second_run_records_only_changes():
     assert len(store.prices) == first           # nothing changed, nothing recorded
     assert stats.get("price_changes", 0) == 0
     assert stats.get("new_products", 0) == 0    # everything matches existing products now
+
+
+def test_products_get_a_photo_from_any_store_listing():
+    store = MemoryStore()
+    run_demo(store)
+    a55 = next(p for k, p in products_by_name(store).items() if k.startswith("samsung|a55"))
+    # The first listing seen had no image; another store's listing provides one.
+    assert a55["image_url"] == "https://cdn.example.dz/galaxy-a55.jpg"

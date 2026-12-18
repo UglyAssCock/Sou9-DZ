@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -34,6 +35,13 @@ import dz.sou9.app.ui.theme.Sou9Colors
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+
+/** True when the system has animations turned off; the scrolling ribbons then stand still. */
+val LocalReduceMotion = staticCompositionLocalOf { false }
+
+@Composable
+private fun Modifier.marqueeUnlessReduced(velocity: androidx.compose.ui.unit.Dp): Modifier =
+    if (LocalReduceMotion.current) this else this.basicMarquee(iterations = Int.MAX_VALUE, velocity = velocity)
 
 /** Zig-zag starburst, used for price stickers ("-18%", "Top prix"). */
 class StarburstShape(private val points: Int = 14, private val depth: Float = 0.14f) : Shape {
@@ -88,7 +96,7 @@ fun Sticker(
 @Composable
 fun TickerBar(items: List<String>, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().background(Sou9Colors.Ink).padding(vertical = 7.dp)) {
-        Row(Modifier.basicMarquee(iterations = Int.MAX_VALUE, velocity = 40.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+        Row(Modifier.marqueeUnlessReduced(40.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             repeat(3) {
                 items.forEachIndexed { i, t ->
                     Text(t.uppercase(), color = if (i % 2 == 1) Sou9Colors.Sun else Sou9Colors.Cream,
@@ -114,7 +122,7 @@ fun CrossedRibbons(words: List<String>, modifier: Modifier = Modifier) {
 @Composable
 private fun Ribbon(words: List<String>, bg: Color, fg: Color, rotation: Float, width: androidx.compose.ui.unit.Dp, velocity: Int) {
     Box(Modifier.requiredWidth(width).rotate(rotation).background(bg).padding(vertical = 9.dp)) {
-        Row(Modifier.basicMarquee(iterations = Int.MAX_VALUE, velocity = velocity.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.marqueeUnlessReduced(velocity.dp), verticalAlignment = Alignment.CenterVertically) {
             repeat(4) {
                 words.forEach { w ->
                     Text(w.uppercase(), color = fg, fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)

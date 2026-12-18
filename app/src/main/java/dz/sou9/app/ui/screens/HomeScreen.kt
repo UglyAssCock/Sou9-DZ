@@ -73,7 +73,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 
-data class HomeData(val deals: List<ProductSummary>, val popular: List<ProductSummary>)
+data class HomeData(val deals: List<ProductSummary>, val popular: List<ProductSummary>, val catalogue: List<ProductSummary>)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModel(private val catalog: CatalogRepository, prefs: UserPrefs) : ViewModel() {
@@ -86,9 +86,10 @@ class HomeViewModel(private val catalog: CatalogRepository, prefs: UserPrefs) : 
                 emit(Load.Loading)
                 emit(load {
                     kotlinx.coroutines.coroutineScope {
-                        val deals = async { catalog.search(SearchQuery(wilayaCode = wilaya, sort = SortOrder.DISCOUNT, minDiscount = 5, limit = 10)) }
+                        val deals = async { catalog.search(SearchQuery(wilayaCode = wilaya, sort = SortOrder.DISCOUNT, minDiscount = 5, limit = 12)) }
                         val popular = async { catalog.search(SearchQuery(wilayaCode = wilaya, sort = SortOrder.RELEVANCE, limit = 6)) }
-                        HomeData(deals.await(), popular.await())
+                        val all = async { catalog.search(SearchQuery(wilayaCode = wilaya, sort = SortOrder.PRICE_DESC, limit = 24)) }
+                        HomeData(deals.await(), popular.await(), all.await())
                     }
                 })
             }
@@ -143,6 +144,24 @@ fun HomeScreen(nav: Nav) {
                 }
                 items(s.value.popular, key = { "pop-" + it.id }) { p ->
                     ProductRow(p, onClick = { nav.product(p.id) }, modifier = Modifier.padding(horizontal = 16.dp, vertical = 5.dp))
+                }
+                if (s.value.catalogue.isNotEmpty()) {
+                    item {
+                        Spacer(Modifier.height(30.dp))
+                        SectionHeader("Tout le catalogue", action = "Voir tout", onAction = { nav.search() })
+                        Spacer(Modifier.height(16.dp))
+                    }
+                    items(s.value.catalogue.chunked(2), key = { row -> "all-" + row.first().id }) { row ->
+                        Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            row.forEach { p -> ProductCard(p, onClick = { nav.product(p.id) }, modifier = Modifier.weight(1f)) }
+                            if (row.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
+                    item {
+                        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                            dz.sou9.app.ui.components.InkButton("Parcourir tout le catalogue", { nav.search() })
+                        }
+                    }
                 }
             }
         }

@@ -2,6 +2,8 @@ package dz.sou9.app
 
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import dz.sou9.app.ui.components.LocalReduceMotion
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -34,7 +36,7 @@ class ScreenshotTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
 
     private fun shoot(name: String, waitForText: String, content: @Composable () -> Unit) {
-        rule.setContent { Sou9Theme { content() } }
+        rule.setContent { CompositionLocalProvider(LocalReduceMotion provides true) { Sou9Theme { content() } } }
         rule.mainClock.autoAdvance = false
         val deadline = System.currentTimeMillis() + 15_000
         while (rule.onAllNodesWithText(waitForText, substring = true).fetchSemanticsNodes().isEmpty()) {
@@ -61,6 +63,8 @@ class ScreenshotTest {
     @Test fun deals() = shoot("3_deals", "boutique") { DealsScreen(Nav(rememberNavController())) }
 
     @Test fun search() = shoot("4_search", " DA") {
-        SearchScreen(Nav(rememberNavController()), initialCategory = "smartphones", initialText = "")
+        SearchScreen(Nav(rememberNavController()), initialCategory = null, initialText = "")
     }
+
+    @Test fun productFurniture() = shoot("5_product_sofa", "Historique du prix") { Sou9App(openProductId = "p-salon", onProductOpened = {}) }
 }

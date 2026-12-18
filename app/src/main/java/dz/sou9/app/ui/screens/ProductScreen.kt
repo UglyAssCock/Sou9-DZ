@@ -249,7 +249,7 @@ private fun ProductContent(nav: Nav, vm: ProductViewModel, data: ProductData) {
         }
         items(shown, key = { it.id }) { o ->
             OfferRow(o, isBest = o.id == best?.id, onSeller = { nav.seller(o.seller.id) }, onOpen = {
-                o.url?.let { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) } ?: nav.seller(o.seller.id)
+                openOffer(context, o, p.name)
             })
         }
         if (shown.isEmpty() && data.offers.isNotEmpty()) item {
@@ -343,7 +343,15 @@ private fun OfferRow(o: Offer, isBest: Boolean, onSeller: () -> Unit, onOpen: ()
         }
         Column(horizontalAlignment = Alignment.End) {
             Text(formatDzd(o.price), style = MaterialTheme.typography.titleLarge)
-            Icon(Icons.AutoMirrored.Rounded.OpenInNew, "Voir l'offre", modifier = Modifier.size(16.dp), tint = Sou9Colors.InkSoft)
+            Spacer(Modifier.height(6.dp))
+            Row(
+                Modifier.clip(CircleShape).background(Sou9Colors.Ink).clickable(onClick = onOpen).padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(if (o.url != null) "Voir l'offre" else "Chercher", style = MaterialTheme.typography.labelMedium, color = Sou9Colors.Cream)
+                Spacer(Modifier.width(4.dp))
+                Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, modifier = Modifier.size(14.dp), tint = Sou9Colors.Cream)
+            }
         }
     }
 }
@@ -402,5 +410,21 @@ private fun AlertCard(alert: PriceAlert?, name: String, current: Long, onSave: (
                     modifier = Modifier.clickable(onClick = onDelete).padding(8.dp))
             }
         }
+    }
+}
+
+/**
+ * Opens the store's page for an offer. Offers without a link (demo data, or a feed that
+ * gives none) open a web search for the product instead, so a tap always leads somewhere.
+ */
+internal fun offerUrl(o: Offer, productName: String): String =
+    o.url ?: ("https://www.google.com/search?q=" + Uri.encode("$productName prix Algérie"))
+
+private fun openOffer(context: android.content.Context, o: Offer, productName: String) {
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(offerUrl(o, productName))).addCategory(Intent.CATEGORY_BROWSABLE)
+    try {
+        context.startActivity(intent)
+    } catch (e: android.content.ActivityNotFoundException) {
+        android.widget.Toast.makeText(context, "Aucun navigateur pour ouvrir l'offre", android.widget.Toast.LENGTH_SHORT).show()
     }
 }

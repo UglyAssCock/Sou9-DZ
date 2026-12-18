@@ -132,6 +132,10 @@ class MemoryStore:
             self.daily[(pid, day)] = {"min_price": min(new), "max_price": max(new), "offer_count": len(offers)}
             hist = [v["min_price"] for (p, _), v in self.daily.items() if p == pid]
             self.products[pid]["reference_price"] = int(statistics.median_low(hist))
+            if not self.products[pid].get("image_url"):
+                imgs = [o["image_url"] for o in sorted(offers, key=lambda o: o["last_seen_at"], reverse=True) if o.get("image_url")]
+                if imgs:
+                    self.products[pid]["image_url"] = imgs[0]
 
     def dump(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -237,3 +241,4 @@ class SupabaseStore:
     def refresh_prices(self, product_ids):
         for chunk in _chunks(product_ids, 1000):
             self._req("POST", "rpc/refresh_product_prices", json_body={"p_ids": chunk})
+            self._req("POST", "rpc/backfill_product_images", json_body={"p_ids": chunk})

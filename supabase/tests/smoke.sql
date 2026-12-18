@@ -56,3 +56,14 @@ begin
 
   raise notice 'smoke test passed';
 end $$;
+
+-- Product photos come from listings.
+update listings set image_url = 'https://cdn.example/a55.jpg' where external_id = '2';
+do $$
+begin
+  assert backfill_product_images(null) = 1, 'one product gets a photo';
+  assert (select image_url from products where id = '00000000-0000-0000-0000-0000000000a1') = 'https://cdn.example/a55.jpg', 'photo set';
+  assert backfill_product_images(null) = 0, 'idempotent';
+  assert (select count(*) from search_products(p_limit => 1000)) >= 1, 'large limits accepted';
+  raise notice 'image smoke test passed';
+end $$;
