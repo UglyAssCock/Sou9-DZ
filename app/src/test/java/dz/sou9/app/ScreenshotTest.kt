@@ -18,7 +18,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLooper
 import java.io.File
+import java.util.concurrent.TimeUnit
 
 /**
  * Renders real screens on the JVM (Robolectric native graphics) and writes PNGs to
@@ -38,6 +40,8 @@ class ScreenshotTest {
         while (rule.onAllNodesWithText(waitForText, substring = true).fetchSemanticsNodes().isEmpty()) {
             check(System.currentTimeMillis() < deadline) { "'$waitForText' never appeared on $name" }
             rule.mainClock.advanceTimeBy(100)
+            // Coroutine delays on Dispatchers.Main (e.g. the search debounce) run on Robolectric's looper clock.
+            ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS)
             Thread.sleep(20)
         }
         rule.mainClock.advanceTimeBy(1_500) // let enter animations settle
