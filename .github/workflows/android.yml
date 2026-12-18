@@ -58,6 +58,14 @@ jobs:
           path: app/build/screenshots/*.png
           if-no-files-found: ignore
 
+      # Manual runs also print the screenshots into the log (for reviewers without artifact access).
+      - name: Screenshots to log
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          for f in app/build/screenshots/*.png; do
+            echo "=== BEGIN $(basename "$f")"; base64 -w 900 "$f"; echo "=== END"
+          done
+
       - name: Debug APK
         run: ./gradlew --no-daemon assembleDebug
 
