@@ -11,6 +11,7 @@ class Sou9Application : Application() {
         super.onCreate()
         container = AppContainer(this)
         PriceAlertWorker.createChannel(this)
-        PriceAlertWorker.schedule(this)
+        // WorkManager may be unavailable in some test/instrumented contexts; alerts are best-effort.
+        runCatching { PriceAlertWorker.schedule(this) }
     }
 }

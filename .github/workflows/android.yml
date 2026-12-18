@@ -48,8 +48,15 @@ jobs:
             echo "VERSION_NAME=0.1.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
           fi
 
-      - name: Unit tests
+      - name: Unit and screenshot tests
         run: ./gradlew --no-daemon testDebugUnitTest
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: app/build/screenshots/*.png
+          if-no-files-found: ignore
 
       - name: Debug APK
         run: ./gradlew --no-daemon assembleDebug
