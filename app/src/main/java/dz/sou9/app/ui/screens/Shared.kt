@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dz.sou9.app.data.model.Wilayas
 import dz.sou9.app.ui.appContainer
 import dz.sou9.app.ui.components.WilayaPickerSheet
@@ -81,7 +82,8 @@ fun PageHeader(title: String, onBack: (() -> Unit)? = null, trailing: @Composabl
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (onBack != null) CircleIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "Retour", onBack)
-        Text(title, style = MaterialTheme.typography.displayMedium, modifier = Modifier.weight(1f))
+        Text(title, style = MaterialTheme.typography.displayMedium, fontSize = 38.sp, lineHeight = 38.sp,
+            maxLines = 1, softWrap = false, modifier = Modifier.weight(1f))
         trailing()
     }
 }

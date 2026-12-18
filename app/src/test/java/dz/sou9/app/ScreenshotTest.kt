@@ -56,7 +56,7 @@ class ScreenshotTest {
 
     @Test fun deals() = shoot("3_deals", "boutique") { DealsScreen(Nav(rememberNavController())) }
 
-    @Test fun search() = shoot("4_search", "produit") {
+    @Test fun search() = shoot("4_search", " DA") {
         SearchScreen(Nav(rememberNavController()), initialCategory = "smartphones", initialText = "")
     }
 }

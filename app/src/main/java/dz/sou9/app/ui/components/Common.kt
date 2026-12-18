@@ -87,14 +87,16 @@ fun OutlinePill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
 @Composable
 fun SectionHeader(title: String, modifier: Modifier = Modifier, badge: String? = null, action: String? = null, onAction: () -> Unit = {}) {
     Row(modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f, fill = false))
-        if (badge != null) {
-            Spacer(Modifier.width(8.dp))
-            Text(badge, style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.background(Sou9Colors.Sun, CircleShape).padding(horizontal = 10.dp, vertical = 3.dp))
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = MaterialTheme.typography.headlineLarge, maxLines = 1, softWrap = false,
+                modifier = Modifier.weight(1f, fill = false))
+            if (badge != null) {
+                Spacer(Modifier.width(8.dp))
+                Text(badge, style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.background(Sou9Colors.Sun, CircleShape).padding(horizontal = 10.dp, vertical = 3.dp))
+            }
         }
-        Spacer(Modifier.weight(1f))
-        if (action != null) OutlinePill(action, onAction)
+        if (action != null) { Spacer(Modifier.width(10.dp)); OutlinePill(action, onAction) }
     }
 }
 

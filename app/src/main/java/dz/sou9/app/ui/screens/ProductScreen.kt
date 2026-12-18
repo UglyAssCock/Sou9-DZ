@@ -165,7 +165,9 @@ private fun ProductContent(nav: Nav, vm: ProductViewModel, data: ProductData) {
     var onlyMyWilaya by rememberSaveable { mutableStateOf(true) }
     val context = LocalContext.current
 
+    // New in-stock offers first (cheapest first), then used/refurbished, then out of stock.
     val shown = data.offers.filter { !onlyMyWilaya || it.availableIn(wilaya) }
+        .sortedWith(compareBy<Offer>({ !it.inStock }, { it.condition != Condition.NEW }, { it.price }))
     // Headline "best price": new, in-stock offers first; used listings only if nothing else exists.
     val best = listOf<(Offer) -> Boolean>(
         { it.inStock && it.condition == Condition.NEW }, { it.condition == Condition.NEW }, { true },

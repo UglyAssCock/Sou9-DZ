@@ -165,7 +165,7 @@ private fun TopRow(nav: Nav) {
 @Composable
 fun Logo(modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Sticker("9", null, color = Sou9Colors.Tomato, rotation = -10f, size = 34)
+        Sticker("9", null, color = Sou9Colors.Tomato, rotation = -10f, size = 40)
         Spacer(Modifier.width(6.dp))
         Text("sou9", fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, letterSpacing = (-0.5).sp)
         Text("dz", fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = Sou9Colors.Cream,
@@ -178,7 +178,7 @@ private fun Hero(nav: Nav) {
     Column(Modifier.padding(horizontal = 20.dp).padding(top = 10.dp)) {
         Box {
             Text("Le bon\nprix,\npartout.", style = MaterialTheme.typography.displayLarge, color = Sou9Colors.Tomato)
-            Sticker("100%", "DZ", Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 4.dp), rotation = 14f, size = 86)
+            Sticker("100%", "DZ", Modifier.align(Alignment.BottomEnd).padding(bottom = 20.dp, end = 8.dp), rotation = 14f, size = 92)
         }
         Spacer(Modifier.height(14.dp))
         Text(
@@ -202,13 +202,13 @@ private fun Hero(nav: Nav) {
 @Composable
 private fun CategoryTile(c: Category, onClick: () -> Unit) {
     Column(
-        Modifier.width(104.dp).clip(RoundedCornerShape(22.dp)).background(Sou9Colors.accent(c.accent)).clickable(onClick = onClick).padding(12.dp),
+        Modifier.width(132.dp).clip(RoundedCornerShape(22.dp)).background(Sou9Colors.accent(c.accent)).clickable(onClick = onClick).padding(12.dp),
     ) {
         Box(Modifier.size(44.dp).background(Sou9Colors.accentSoft(c.accent), CircleShape), contentAlignment = Alignment.Center) {
             Icon(categoryIcon(c.slug), null, tint = Sou9Colors.Ink, modifier = Modifier.rotate(-6f))
         }
         Spacer(Modifier.height(18.dp))
-        Text(c.name, style = MaterialTheme.typography.titleSmall, color = Sou9Colors.onAccent(c.accent), maxLines = 2, modifier = Modifier.height(36.dp))
+        Text(c.name, style = MaterialTheme.typography.titleSmall, fontSize = 13.sp, color = Sou9Colors.onAccent(c.accent), maxLines = 2, modifier = Modifier.height(36.dp))
         Text(c.nameAr, style = MaterialTheme.typography.bodySmall, color = Sou9Colors.onAccent(c.accent).copy(alpha = 0.75f), maxLines = 1)
     }
 }
