@@ -1,0 +1,2 @@
+# Minimal Supabase CLI config, so `supabase db push` can apply supabase/migrations.
+project_id = "sou9-dz"

@@ -1,0 +1,5 @@
+httpx==0.28.1
+rapidfuzz==3.11.0
+PyYAML==6.0.2
+selectolax==0.3.27
+pytest==8.3.4

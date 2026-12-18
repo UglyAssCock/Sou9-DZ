@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sou9 DZ</string>
+    <string name="channel_price_alerts">Alertes de prix</string>
+    <string name="channel_price_alerts_desc">Notifications quand un prix baisse sous votre seuil</string>
+</resources>
