@@ -1,0 +1,12 @@
+[
+ {"slug":"smartphones","fr":"Smartphones","ar":"هواتف ذكية","keywords":["smartphone","telephone","iphone","galaxy","redmi","oppo","realme","infinix","tecno","honor","pixel"]},
+ {"slug":"electronics","fr":"Électronique","ar":"إلكترونيات","keywords":["tv","televiseur","ecouteurs","casque","airpods","enceinte","montre connectee","smartwatch","camera","appareil photo"]},
+ {"slug":"computers-gaming","fr":"Informatique & Gaming","ar":"إعلام آلي وألعاب","keywords":["laptop","pc portable","ordinateur","macbook","ps5","playstation","xbox","nintendo","clavier","souris","ecran","gpu","rtx","ssd"]},
+ {"slug":"home-appliances","fr":"Électroménager","ar":"أجهزة منزلية","keywords":["refrigerateur","frigo","machine a laver","climatiseur","cuisiniere","micro-ondes","aspirateur","chauffage","congelateur","lave-vaisselle"]},
+ {"slug":"fashion","fr":"Mode & Vêtements","ar":"ملابس وأزياء","keywords":["t-shirt","jean","robe","chaussures","basket","sneakers","veste","hijab","sac","montre"]},
+ {"slug":"furniture","fr":"Meubles","ar":"أثاث","keywords":["canape","salon","lit","matelas","armoire","table","chaise","bureau","commode"]},
+ {"slug":"groceries","fr":"Épicerie","ar":"بقالة","keywords":["huile","cafe","sucre","semoule","lait","the","pates","riz","farine"]},
+ {"slug":"beauty","fr":"Beauté & Soins","ar":"تجميل وعناية","keywords":["parfum","creme","shampoing","maquillage","rasoir","seche-cheveux","lisseur","serum"]},
+ {"slug":"automotive","fr":"Auto & Moto","ar":"سيارات ودراجات","keywords":["pneu","batterie voiture","huile moteur","dashcam","autoradio","casque moto","jantes"]},
+ {"slug":"sports","fr":"Sport","ar":"رياضة","keywords":["velo","tapis de course","halteres","ballon","maillot","raquette","fitness","trottinette"]}
+]

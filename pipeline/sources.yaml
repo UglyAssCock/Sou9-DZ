@@ -1,0 +1,80 @@
+# Where Sou9 DZ gets prices from.
+#
+# A source is collected only when `enabled: true` AND `terms_verified: true`
+# (fixtures excepted). Set terms_verified only after checking, in writing:
+#   - the site's terms of use and robots.txt, or
+#   - an official API's licence, or
+#   - a partner agreement with the store (preferred: they send a feed).
+# Record what was checked, by whom and when in terms_notes.
+
+sources:
+  - id: demo
+    name: Démo (fixtures)
+    kind: fixture
+    enabled: true
+    options: {path: fixtures/demo_feed.json}
+
+  # ---- Candidates. All disabled until access is confirmed.
+
+  - id: jumia_dz
+    name: Jumia Algérie
+    kind: partner_feed
+    base_url: https://www.jumia.com.dz
+    enabled: false
+    terms_verified: false
+    terms_notes: >
+      Ask for affiliate / partner product feed access.
+      Do not scrape without written permission.
+    options: {url: "", token_env: JUMIA_FEED_TOKEN}
+
+  - id: ouedkniss
+    name: Ouedkniss
+    kind: partner_feed
+    base_url: https://www.ouedkniss.com
+    enabled: false
+    terms_verified: false
+    terms_notes: >
+      Classifieds from individuals and stores. Contact Ouedkniss for an API or data partnership;
+      listings contain personal data (phone numbers), so only store-account listings should be used.
+    options: {url: "", token_env: OUEDKNISS_FEED_TOKEN}
+
+  - id: uno
+    name: UNO hypermarchés
+    kind: partner_feed
+    enabled: false
+    terms_verified: false
+    terms_notes: "Retail partner: request a product/price export (JSON, see docs/FEED_FORMAT.md)."
+    options: {url: ""}
+
+  - id: ardis
+    name: Ardis
+    kind: partner_feed
+    enabled: false
+    terms_verified: false
+    terms_notes: "Retail partner: request a product/price export."
+    options: {url: ""}
+
+  - id: batolis
+    name: Batolis
+    kind: partner_feed
+    enabled: false
+    terms_verified: false
+    terms_notes: "Retail partner: request a product/price export."
+    options: {url: ""}
+
+  # Template for a local shop that gave permission for its pages to be read.
+  - id: example_local_shop
+    name: Boutique exemple
+    kind: html
+    base_url: https://example.com
+    enabled: false
+    terms_verified: false
+    terms_notes: "Permission email from the owner, dated ..., stored in the team drive."
+    options:
+      seller: {external_id: example-shop, name: Boutique exemple, kind: local_shop, wilaya: Oran}
+      pages: ["https://example.com/telephones?page={n}"]
+      max_pages: 3
+      delay_s: 5
+      category: smartphones
+      item: "div.product"
+      fields: {title: "h2", price: ".price", url: "a@href", image_url: "img@src", external_id: "@data-id"}
